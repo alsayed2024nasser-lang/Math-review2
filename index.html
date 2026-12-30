@@ -1500,7 +1500,7 @@
           gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28); osc.start(now); osc.stop(now + 0.29);
         } else {
           osc.type = "sine"; osc.frequency.setValueAtTime(440, now);
-          gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08); osc.start(now); osc.stop(now + 0.09);
+          gain.gain.setValueAtTime(0.30, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08); osc.start(now); osc.stop(now + 0.09);
         }
       } catch {}
     }
