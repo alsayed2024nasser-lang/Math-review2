@@ -517,8 +517,11 @@
           </select>
 
           <label for="contentUrlInput" style="font-weight:800;">الرابط (اختياري)</label>
-          <input id="contentUrlInput" class="field-input" type="url" placeholder="https://..." />
-
+          <input id="contentUrlInput" class="field-input" type="url" placeholder="https://..." /> 
+          
+<input id="contentFileInput" type="file" accept=".pdf,.html,.htm,image/*" style="display:none;" />
+<button id="uploadContentFileBtn" class="bubble-btn btn-navy" type="button" style="width:100%;margin:8px 0;">📁 رفع ملف من الجهاز</button>
+<div id="uploadStatus" style="font-weight:700;margin-bottom:8px;"></div>
           <label for="contentDescTextarea" style="font-weight:800;">ملخص أو ملاحظات</label>
           <textarea id="contentDescTextarea" class="field-textarea" rows="3" placeholder="اكتب ملخصاً مختصراً للطلاب"></textarea>
 
@@ -1503,6 +1506,41 @@
           gain.gain.setValueAtTime(0.40, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08); osc.start(now); osc.stop(now + 0.09);
         }
       } catch {}
+    } 
+          const uploadContentFileBtn = document.getElementById("uploadContentFileBtn");
+    const contentFileInput = document.getElementById("contentFileInput");
+    if (uploadContentFileBtn && contentFileInput) {
+      uploadContentFileBtn.addEventListener("click", () => contentFileInput.click());
+      contentFileInput.addEventListener("change", async () => {
+        const file = contentFileInput.files[0];
+        if (!file) return;
+        const status = document.getElementById("uploadStatus");
+        if (file.size > 10 * 1024 * 1024) {
+          status.textContent = "⚠️ الملف أكبر من 10 ميجا، صغّره وحاول تاني";
+          return;
+        }
+        status.textContent = "⏳ جاري رفع " + file.name + " ...";
+        uploadContentFileBtn.disabled = true;
+        try {
+          const formData = new FormData();
+          formData.append("file", file);
+          formData.append("upload_preset", "math_review_upload");
+          const res = await fetch("https://api.cloudinary.com/v1_1/jdrqajc9/auto/upload", { method: "POST", body: formData });
+          const data = await res.json();
+          if (!data.secure_url) throw new Error(data.error ? data.error.message : "upload failed");
+          document.getElementById("contentUrlInput").value = data.secure_url;
+          const titleInput = document.getElementById("contentTitleInput");
+          if (titleInput && !titleInput.value.trim()) titleInput.value = file.name.replace(/\.[^.]+$/, "");
+          status.textContent = "✅ اترفع بنجاح، راجع البيانات ودوس حفظ المحتوى";
+          playFeedbackTone("success");
+        } catch (err) {
+          status.textContent = "❌ الرفع فشل: " + err.message;
+          playFeedbackTone("warn");
+        } finally {
+          uploadContentFileBtn.disabled = false;
+          contentFileInput.value = "";
+        }
+      });
     }
     document.addEventListener("click", (event) => {
       const btn = event.target.closest("button");
