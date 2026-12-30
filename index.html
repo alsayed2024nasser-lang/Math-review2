@@ -1504,7 +1504,10 @@
         }
       } catch {}
     }
-
+    document.addEventListener("click", (event) => {
+      const btn = event.target.closest("button");
+      if (btn && btn.id !== "soundToggleBtn") playFeedbackTone("click");
+    });
     function updateSoundButtonLabel() { soundToggleBtn.textContent = state.soundEnabled ? "🔊 الصوت مفعل" : "🔇 الصوت متوقف"; }
     soundToggleBtn.addEventListener("click", () => { state.soundEnabled = !state.soundEnabled; updateSoundButtonLabel(); if (state.soundEnabled) playFeedbackTone("tap"); });
     function resetCodeForm() { codeValueInput.value = ""; codeTypeSelect.value = "group"; codeDaysInput.value = "30"; codeStudentNameInput.value = ""; codeNoteInput.value = ""; if (state.selectedGrade) codeGradeSelect.value = state.selectedGrade; }
