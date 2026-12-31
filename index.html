@@ -1606,6 +1606,24 @@
           try { await deleteDoc(doc(db, "accessCodes", codeDoc.id)); setAdminMessage("تم حذف الكود.", "var(--ok)"); await loadAdminCodes(); }
           catch { setAdminMessage("تعذر حذف الكود.", "var(--err)"); }
         });
+              if (codeDoc.boundDeviceId) {
+        const unbindBtn = createEl("button", "bubble-btn", "فك ربط الجهاز");
+        unbindBtn.type = "button";
+        unbindBtn.style.minHeight = "38px";
+        unbindBtn.addEventListener("click", async () => {
+          if (!confirm("فك ربط هذا الكود من الجهاز الحالي؟ سيتمكن الطالب من تفعيله على جهاز جديد.")) return;
+          try {
+            await updateDoc(doc(db, "accessCodes", codeDoc.id), {
+              boundDeviceId: null,
+              boundAt: null
+            });
+            await loadAdminCodes();
+          } catch (e) {
+            alert("فشل فك الربط: " + e.message);
+          }
+        });
+        actions.appendChild(unbindBtn);
+      }
         actions.appendChild(delBtn); card.appendChild(actions); adminCodesList.appendChild(card);
       });
     }
