@@ -966,7 +966,25 @@
         if (!expiresMs || expiresMs <= Date.now()) return setGateMessage("انتهت صلاحية كود التفعيل.", "var(--err)");
 
         state.studentFullName = fullName;
-        state.verifiedCode = { docId, codeNormalized: codeData.codeNormalized || docId, gradeId: codeData.gradeId, type: codeData.type || "group" };
+           if ((codeData.type || "single") === "single") {
+        let deviceId = localStorage.getItem("platform_device_id_v1");
+        if (!deviceId) {
+          deviceId = (window.crypto && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : Date.now() + "-" + Math.random().toString(36).slice(2);
+          localStorage.setItem("platform_device_id_v1", deviceId);
+        }
+        if (codeData.boundDeviceId && codeData.boundDeviceId !== deviceId) {
+          setGateMessage("هذا الكود مستخدم بالفعل على جهاز آخر. تواصل مع الأستاذ إذا كنت غيّرت جهازك.", "var(--err)");
+          return;
+        }
+        if (!codeData.boundDeviceId) {
+          await updateDoc(doc(db, "accessCodes", docId), {
+            boundDeviceId: deviceId,
+            boundAt: serverTimestamp()
+          });
+        }
+      }   state.verifiedCode = { docId, codeNormalized: codeData.codeNormalized || docId, gradeId: codeData.gradeId, type: codeData.type || "group" };
         setGateMessage("تم التحقق بنجاح. جاري تحميل الاختبارات...", "var(--ok)");
         await loadGradeExams(state.selectedGrade);
       } catch {
