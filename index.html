@@ -1477,10 +1477,11 @@
     resetExamFormBtn.addEventListener("click", resetExamForm);
 
     onAuthStateChanged(auth, (user) => {
-      state.teacherUser = user || null;
-      if (!user) adminDashboardModal.classList.remove("open");
-      else adminSessionInfo.textContent = `متصل: ${user.email || "حساب المعلم"}`;
-    });
+  const isTeacher = !!user && !user.isAnonymous;
+  state.teacherUser = isTeacher ? user : null;
+  if (!isTeacher) adminDashboardModal.classList.remove("open");
+  else adminSessionInfo.textContent = `متصل: ${user.email || "حساب المعلم"}`;
+});
 
     const codeValueInput = document.getElementById("codeValueInput");
     const codeGradeSelect = document.getElementById("codeGradeSelect");
