@@ -984,9 +984,10 @@
             boundDeviceId: deviceId,
             boundAt: serverTimestamp()
           });
-        }
+          {
            if (!auth.currentUser || auth.currentUser.isAnonymous) {
-  if (!auth.currentUser) await signInAnonymously(auth);
+           
+             if (!auth.currentUser) await signInAnonymously(auth);
   await setDoc(doc(db, "studentSessions", auth.currentUser.uid), {
     codeId: docId,
     gradeId: codeData.gradeId,
